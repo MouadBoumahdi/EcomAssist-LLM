@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local data
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Model weights, checkpoints, and generated outputs
+models/
+checkpoints/
+outputs/*
+!outputs/.gitkeep
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+
+# Notebook and tool caches
+.ipynb_checkpoints/
+.pytest_cache/
