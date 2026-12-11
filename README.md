@@ -28,7 +28,46 @@ Projet pédagogique de fine-tuning d'un modèle de langage pour répondre aux de
 4. Entraîner et comparer une version QLoRA en 4 bits.
 5. Servir le modèle avec vLLM et créer l'interface Streamlit/Docker.
 
-Nous avancerons étape par étape. Les notebooks et dépendances seront ajoutés au moment où ils seront utiles.
+Nous avancerons étape par étape avec des notebooks guidés. Les dépendances du
+notebook de preprocessing sont listées dans `requirements.txt`.
+
+## Étape 1 — Explorer et préparer les données
+
+Installe les dépendances depuis la racine du projet, puis lance :
+
+```powershell
+python -m pip install -r requirements.txt
+python src\customer_support_llm\data\prepare_dataset.py
+```
+
+Si `python` n'est pas reconnu dans le terminal Windows, sélectionne
+l'interpréteur Python dans VS Code, puis ouvre un nouveau terminal.
+
+Le script télécharge le dataset via Hugging Face Datasets et le tokenizer Qwen.
+Il produit un rapport `data/processed/dataset_report.json`, des fichiers JSONL
+et un dataset Hugging Face dans `data/processed/bitext_chat`, avec les messages
+et le texte formaté par le chat template Qwen. Le split est reproductible
+(seed `42`), approximativement 80/10/10 et stratifié par intention. Les
+questions normalisées répétées restent dans le même split pour limiter les
+fuites de données. Le nettoyage normalise Unicode et espaces, sans corriger
+les fautes ni modifier la casse.
+
+Sur le jeu téléchargé (26 872 exemples), aucun champ requis n'est vide et aucune
+ligne entière n'est dupliquée. Il y a 11 catégories et 27 intentions. Certaines
+questions normalisées ont plusieurs réponses : elles sont conservées et
+regroupées dans un seul split plutôt que supprimées. Avec la seed par défaut,
+les fichiers contiennent 21 518 exemples d'entraînement, 2 693 de validation
+et 2 661 de test.
+
+Le notebook [01_preprocessing.ipynb](./01_preprocessing.ipynb) guide
+l'exploration, la tokenisation classique et Qwen, et l'application du chat
+template. Son étape de sauvegarde appelle le même pipeline que le script.
+
+Pour lancer les tests ciblés :
+
+```powershell
+python -m unittest discover -s tests -v
+```
 
 ## Dataset
 
