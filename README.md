@@ -28,8 +28,8 @@ Projet pédagogique de fine-tuning d'un modèle de langage pour répondre aux de
 4. Entraîner et comparer une version QLoRA en 4 bits.
 5. Servir le modèle avec vLLM et créer l'interface Streamlit/Docker.
 
-Nous avancerons étape par étape avec des notebooks guidés. Les dépendances du
-notebook de preprocessing sont listées dans `requirements.txt`.
+Nous avancerons étape par étape avec des notebooks guidés. Les dépendances des
+notebooks sont listées dans `requirements.txt`.
 
 ## Étape 1 — Explorer et préparer les données
 
@@ -68,6 +68,13 @@ Pour lancer les tests ciblés :
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+## Étape 2 — Transformers et modèle de base
+
+Le notebook [02_transformers_theory_and_base_model.ipynb](./notebooks/02_transformers_theory_and_base_model.ipynb)
+explique les concepts Transformer avec de petits exemples, puis propose de
+charger et tester Qwen2.5-1.5B-Instruct. Le téléchargement des poids, plusieurs
+gigaoctets, est isolé dans les dernières cellules.
 
 ## Dataset
 
