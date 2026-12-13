@@ -137,6 +137,31 @@ son état en 8 bits. L'adaptateur est enregistré dans
 (LoRA et QLoRA) contient maintenant aussi `training_minutes` et
 `peak_gpu_memory_gb`.
 
+## Étape 4 (suite) — Évaluation et comparaison
+
+Le notebook [05_evaluation_and_comparison.ipynb](./notebooks/05_evaluation_and_comparison.ipynb)
+explique BLEU, ROUGE et BERTScore avec de petits exemples, fait répondre les
+trois modèles (base, LoRA, QLoRA) aux **mêmes 200 questions de test**
+(seed `42`, génération gloutonne), calcule les métriques, les compare par
+catégorie, puis prépare une **évaluation humaine à l'aveugle** : une feuille
+CSV où les réponses sont mélangées et notées de 1 à 5 (pertinence,
+exactitude, ton).
+
+Le même travail (sans la notation humaine) se lance depuis le terminal, avec
+un GPU :
+
+```powershell
+python src\customer_support_llm\evaluation\evaluate_models.py --num-samples 200
+```
+
+Options : `--models base lora` pour certains modèles seulement,
+`--no-bertscore` pour aller plus vite, `--overwrite` pour régénérer les
+réponses. Les réponses déjà enregistrées sont réutilisées. Les résultats vont
+dans `outputs/evaluation/` : `predictions_<modèle>.jsonl`, `metrics.csv`,
+`metrics.json`, `metrics.png`, `human_eval_sheet.csv` et `human_eval_key.csv`.
+BERTScore utilise `distilbert-base-uncased` par défaut (plus rapide) ;
+`--bertscore-model roberta-large` donne la valeur habituelle des articles.
+
 ## Dataset
 
 Bitext Customer Support LLM Chatbot Training Dataset :

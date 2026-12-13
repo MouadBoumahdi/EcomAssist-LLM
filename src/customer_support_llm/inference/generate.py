@@ -85,3 +85,61 @@ def generate_answer(
 
     new_tokens = output_ids[0, inputs["input_ids"].shape[1]:]
     return tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+
+
+def generate_answers(
+    model,
+    tokenizer,
+    questions,
+    system_prompt=SYSTEM_PROMPT,
+    max_new_tokens=200,
+    batch_size=8,
+):
+    """Answer many questions, several at a time (much faster on a GPU)."""
+    # Pad on the left: every question then ends just before the answer starts.
+    original_padding_side = tokenizer.padding_side
+    tokenizer.padding_side = "left"
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    answers = []
+    try:
+        for start in range(0, len(questions), batch_size):
+            batch_questions = questions[start:start + batch_size]
+            prompts = [
+                tokenizer.apply_chat_template(
+                    [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": question},
+                    ],
+                    tokenize=False,
+                    add_generation_prompt=True,
+                )
+                for question in batch_questions
+            ]
+            inputs = tokenizer(
+                prompts,
+                return_tensors="pt",
+                padding=True,
+                add_special_tokens=False,
+                return_token_type_ids=False,
+            ).to(model.device)
+
+            with torch.inference_mode():
+                output_ids = model.generate(
+                    **inputs,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=False,
+                    pad_token_id=tokenizer.pad_token_id,
+                )
+
+            prompt_length = inputs["input_ids"].shape[1]
+            for row in output_ids:
+                new_tokens = row[prompt_length:]
+                answers.append(
+                    tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+                )
+    finally:
+        tokenizer.padding_side = original_padding_side
+
+    return answers
