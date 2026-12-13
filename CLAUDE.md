@@ -25,14 +25,12 @@ src/customer_support_llm/
   training/               Fine-tuning LoRA et QLoRA
   evaluation/             Métriques et comparaison
   inference/              Génération, client vLLM
-tests/                    Tests unitaires
 ```
 
 ## Lancer le projet
 ```powershell
 python -m pip install -r requirements.txt
 python src\customer_support_llm\data\prepare_dataset.py   # étape 1
-python -m unittest discover -s tests -v                    # tests
 ```
 Les notebooks se lancent dans VS Code ou Jupyter. L'entraînement (étapes 3-4)
 demande un GPU (Google Colab ou Kaggle si pas de GPU local).

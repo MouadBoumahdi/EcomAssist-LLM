@@ -17,7 +17,6 @@ Projet pédagogique de fine-tuning d'un modèle de langage pour répondre aux de
 │   ├── evaluation/              # Métriques et comparaison des modèles
 │   ├── inference/               # Génération et intégration vLLM
 │   └── training/                # Fine-tuning LoRA et QLoRA
-├── tests/                       # Tests ciblés du code
 ├── docker-compose.yml           # Serveur vLLM + interface (étape 5)
 └── .env.example                 # Modèle du fichier .env, sans vraie valeur
 ```
@@ -67,12 +66,6 @@ splits) et explore, nettoie et découpe les données avec les mêmes fonctions q
 le script, en vérifiant qu'aucune question répétée ne traverse deux splits. La
 tokenisation Qwen et le chat template sont présentés dans le notebook de
 l'étape 2 ; les fichiers prêts pour le modèle sont produits par le script.
-
-Pour lancer les tests ciblés :
-
-```powershell
-python -m unittest discover -s tests -v
-```
 
 ## Étape 2 — Transformers et modèle de base
 
