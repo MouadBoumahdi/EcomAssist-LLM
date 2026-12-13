@@ -76,6 +76,37 @@ explique les concepts Transformer avec de petits exemples, puis propose de
 charger et tester Qwen2.5-1.5B-Instruct. Le téléchargement des poids, plusieurs
 gigaoctets, est isolé dans les dernières cellules.
 
+## Étape 3 — Fine-tuning LoRA
+
+Le notebook [03_lora_fine_tuning.ipynb](./notebooks/03_lora_fine_tuning.ipynb)
+explique LoRA avec de petits exemples, prépare les données au format
+prompt/réponse, entraîne un adaptateur LoRA sur Qwen2.5-1.5B-Instruct, trace
+les courbes de loss et compare les réponses avant et après l'entraînement.
+Une option `QUICK_TEST` permet un essai de quelques minutes avant
+l'entraînement complet.
+
+Cette étape demande `peft`, `trl>=0.20` et `accelerate`, ainsi qu'un GPU
+NVIDIA (ou Google Colab / Kaggle). Le même entraînement se lance aussi depuis
+le terminal, après l'étape 1 :
+
+```powershell
+python -m pip install "peft>=0.13" "trl>=0.20" "accelerate>=1.0" matplotlib
+python src\customer_support_llm\training\train_lora.py
+```
+
+Pour un essai rapide :
+
+```powershell
+python src\customer_support_llm\training\train_lora.py --max-train-samples 400 --max-steps 25 --eval-steps 10 --output-dir outputs\lora_quick_test
+```
+
+Réglages par défaut : rang LoRA 16, alpha 32, dropout 0,05 sur les couches
+d'attention et du MLP, 1 epoch, taux d'apprentissage 2e-4, batch effectif 16
+(4 × 4), 512 tokens maximum. Le modèle apprend uniquement la réponse de
+l'assistant, avec un message *system* fixe réutilisé à l'inférence.
+L'adaptateur est enregistré dans `outputs/lora_qwen2.5_1.5b/adapter`, avec un
+résumé `training_summary.json` (non versionnés).
+
 ## Dataset
 
 Bitext Customer Support LLM Chatbot Training Dataset :
