@@ -5,7 +5,8 @@ FROM python:3.12-slim
 # Pas de fichiers .pyc, et les logs Python s'affichent tout de suite.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PYTHONPATH=/code/src
+    PYTHONPATH=/code/src \
+    BACKEND=vllm
 
 WORKDIR /code
 

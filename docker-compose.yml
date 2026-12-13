@@ -48,6 +48,7 @@ services:
       context: .
       dockerfile: app/Dockerfile
     environment:
+      - BACKEND=vllm
       - VLLM_BASE_URL=http://vllm:8000/v1
       - VLLM_MODEL=ecomassist
       - VLLM_API_KEY=${VLLM_API_KEY:-}

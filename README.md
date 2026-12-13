@@ -179,7 +179,30 @@ et affiche la conversation.
 vLLM demande **Linux et un GPU NVIDIA**. Sous Windows, il tourne dans Docker
 Desktop (avec WSL 2 et un GPU NVIDIA), ou sur une machine Linux avec GPU.
 
-### Avec Docker (recommandé)
+### Sur ton PC Windows, sans serveur (mode local, le plus simple)
+
+Ici, pas de vLLM : l'application charge elle-même Qwen2.5-1.5B-Instruct et ton
+adaptateur LoRA avec `transformers` et `peft`. Ça marche sur le processeur (CPU,
+environ 20 à 60 secondes par réponse) et plus vite avec un GPU NVIDIA.
+
+1. Dézipper `results.zip` à la racine du projet, pour obtenir
+   `outputs\lora_qwen2.5_1.5b\adapter\adapter_config.json`.
+2. Créer le fichier `.env` (il contient déjà `BACKEND=local` et
+   `LOCAL_ADAPTER=lora`).
+3. Lancer l'application :
+
+```powershell
+copy .env.example .env
+python -m pip install -r requirements.txt
+streamlit run app\streamlit_app.py
+```
+
+Au premier lancement, Qwen (environ 3 Go) se télécharge une seule fois.
+Dans la barre latérale, la page **📊 Évaluation** affiche les scores de
+`outputs\evaluation\metrics.csv` et le graphe `metrics.png`.
+`LOCAL_ADAPTER=qlora` charge l'adaptateur QLoRA, mais demande un GPU NVIDIA.
+
+### Avec Docker (Linux ou GPU NVIDIA)
 
 1. Avoir entraîné l'adaptateur LoRA (étape 3) : il doit exister dans
    `outputs/lora_qwen2.5_1.5b/adapter`.
