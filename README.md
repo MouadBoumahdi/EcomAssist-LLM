@@ -78,7 +78,8 @@ gigaoctets, est isolé dans les dernières cellules.
 
 Pas de GPU sur ton PC ? Le guide [docs/VAST_AI.md](docs/VAST_AI.md) explique
 comment louer une machine sur Vast.ai et lancer les étapes 3 à 4 (LoRA, QLoRA,
-évaluation) avec une seule commande : `bash scripts/vast_train.sh`.
+évaluation) : `bash scripts/vast_setup.sh` pour installer, puis
+`bash scripts/vast_train.sh` pour tout lancer.
 Ajoute `--resume` à `train_lora.py` ou `train_qlora.py` pour reprendre un
 entraînement coupé depuis le dernier checkpoint.
 

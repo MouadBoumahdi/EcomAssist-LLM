@@ -18,6 +18,13 @@ cd "$(dirname "$0")/.."
 QUICK_TEST="${QUICK_TEST:-0}"
 RESUME="${RESUME:-0}"
 
+# Sur Vast, la commande s'appelle souvent "python3" et pas "python".
+if command -v python3 >/dev/null 2>&1; then
+    PY=python3
+else
+    PY=python
+fi
+
 # Lire le fichier .env s'il existe (HF_TOKEN facultatif).
 if [ -f .env ]; then
     set -a
@@ -27,7 +34,7 @@ if [ -f .env ]; then
 fi
 
 # Vérifier qu'il y a bien un GPU avant de commencer.
-python -c "import torch, sys; ok = torch.cuda.is_available(); print('GPU :', torch.cuda.get_device_name(0) if ok else 'AUCUN'); sys.exit(0 if ok else 1)" \
+"$PY" -c "import torch, sys; ok = torch.cuda.is_available(); print('GPU :', torch.cuda.get_device_name(0) if ok else 'AUCUN'); sys.exit(0 if ok else 1)" \
     || { echo "Pas de GPU NVIDIA détecté : arrêt."; exit 1; }
 
 if [ "$QUICK_TEST" = "1" ]; then
@@ -55,14 +62,14 @@ echo "=== 1/5 Préparation des données ==="
 if [ -f data/processed/train.jsonl ]; then
     echo "Données déjà prêtes, on passe."
 else
-    python src/customer_support_llm/data/prepare_dataset.py
+    "$PY" src/customer_support_llm/data/prepare_dataset.py
 fi
 
 echo "=== 2/5 Entraînement LoRA ==="
 if [ -f "$LORA_DIR/adapter/adapter_config.json" ]; then
     echo "Adaptateur LoRA déjà présent, on passe."
 else
-    python src/customer_support_llm/training/train_lora.py \
+    "$PY" src/customer_support_llm/training/train_lora.py \
         --output-dir "$LORA_DIR" "${TRAIN_ARGS[@]}" "${RESUME_ARGS[@]}"
 fi
 
@@ -70,12 +77,12 @@ echo "=== 3/5 Entraînement QLoRA ==="
 if [ -f "$QLORA_DIR/adapter/adapter_config.json" ]; then
     echo "Adaptateur QLoRA déjà présent, on passe."
 else
-    python src/customer_support_llm/training/train_qlora.py \
+    "$PY" src/customer_support_llm/training/train_qlora.py \
         --output-dir "$QLORA_DIR" "${TRAIN_ARGS[@]}" "${RESUME_ARGS[@]}"
 fi
 
 echo "=== 4/5 Évaluation ==="
-python src/customer_support_llm/evaluation/evaluate_models.py \
+"$PY" src/customer_support_llm/evaluation/evaluate_models.py \
     --output-dir "$EVAL_DIR" \
     --lora-adapter "$LORA_DIR/adapter" \
     --qlora-adapter "$QLORA_DIR/adapter" \
@@ -85,7 +92,7 @@ echo "=== 5/5 Création du zip des résultats ==="
 # On garde les adaptateurs, les résumés et l'évaluation, pas les checkpoints
 # (lourds et inutiles une fois l'entraînement fini).
 ZIP_NAME="results_$(date +%Y%m%d_%H%M).zip"
-python - "$OUT" "$ZIP_NAME" <<'PY'
+"$PY" - "$OUT" "$ZIP_NAME" <<'PY'
 import sys
 import zipfile
 from pathlib import Path

@@ -1,6 +1,8 @@
 # Dépendances pour entraîner et évaluer sur une machine GPU louée (Vast.ai).
 # PyTorch n'est PAS dans cette liste : le template PyTorch de Vast.ai l'a déjà,
 # avec la bonne version de CUDA. Le réinstaller avec pip pourrait le casser.
+# Installe cette liste avec : bash scripts/vast_setup.sh
+# (il empêche pip de mettre à jour torch).
 
 datasets>=3.0,<6.0
 transformers>=4.45,<5.0

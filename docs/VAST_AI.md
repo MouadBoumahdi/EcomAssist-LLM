@@ -43,16 +43,19 @@ cd /workspace
 git clone https://github.com/MouadBoumahdi/EcomAssist-LLM.git
 cd EcomAssist-LLM
 
-# Vérifier le GPU et la version de PyTorch (il faut 2.6 ou plus)
+# Vérifier que le GPU est visible
 nvidia-smi
-python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
-# Installer le reste (PyTorch n'est pas réinstallé)
-pip install -r requirements-train.txt
+# Installer le reste, sans toucher au PyTorch de la machine
+bash scripts/vast_setup.sh
 ```
 
-Si PyTorch affiche une version plus petite que 2.6 :
-`pip install -U torch` puis relance la vérification.
+La dernière ligne affichée doit finir par `GPU : True`.
+
+Sur Vast, la commande Python s'appelle `python3` (pas `python`). N'utilise pas
+`pip install -r requirements-train.txt` directement : pip pourrait remplacer
+PyTorch par une version trop récente pour le CUDA de la machine, et remplir le
+disque. `vast_setup.sh` l'en empêche.
 
 Si ton dépôt GitHub est **privé**, `git clone` demande un identifiant : utilise
 un *personal access token* GitHub comme mot de passe (jamais écrit dans un fichier
