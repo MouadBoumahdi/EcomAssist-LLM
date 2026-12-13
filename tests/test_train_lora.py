@@ -147,6 +147,8 @@ class TrainLoraTests(unittest.TestCase):
             self.assertNotEqual(labels[-1], -100)
 
             self.assertEqual(summary["global_steps"], 2)
+            self.assertEqual(summary["optimizer"], "adamw_torch")
+            self.assertGreaterEqual(summary["training_minutes"], 0)
             self.assertLess(summary["trainable_parameters"], summary["total_parameters"])
             self.assertTrue((output_dir / "adapter" / "adapter_config.json").exists())
             self.assertTrue((output_dir / "training_summary.json").exists())

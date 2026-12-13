@@ -1,4 +1,4 @@
-"""Generate support answers with the base model or the LoRA model."""
+"""Generate support answers with the base, LoRA or QLoRA model."""
 
 import torch
 from peft import PeftModel
@@ -16,6 +16,37 @@ def load_lora_model(adapter_dir, model_name=MODEL_NAME):
     base_model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=dtype)
     model = PeftModel.from_pretrained(base_model, str(adapter_dir))
     model.to(device)
+    model.eval()
+    return model, tokenizer
+
+
+def load_base_model(model_name=MODEL_NAME):
+    """Load Qwen without any adapter (the "before fine-tuning" model)."""
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    dtype = torch.float16 if device == "cuda" else torch.float32
+
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=dtype)
+    model.to(device)
+    model.eval()
+    return model, tokenizer
+
+
+def load_qlora_model(adapter_dir, model_name=MODEL_NAME):
+    """Load the base model in 4 bits, then add the QLoRA adapter (GPU only)."""
+    # Imported here so the LoRA functions above work without bitsandbytes.
+    from customer_support_llm.training.train_qlora import make_bnb_config
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("The 4-bit QLoRA model needs an NVIDIA GPU.")
+
+    tokenizer = AutoTokenizer.from_pretrained(str(adapter_dir))
+    base_model = AutoModelForCausalLM.from_pretrained(
+        model_name,
+        quantization_config=make_bnb_config(),
+        device_map={"": 0},
+    )
+    model = PeftModel.from_pretrained(base_model, str(adapter_dir))
     model.eval()
     return model, tokenizer
 

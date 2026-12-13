@@ -5,7 +5,7 @@ torch>=2.6                # calculs du réseau de neurones
 
 # --- Étape 3-4 : fine-tuning LoRA et QLoRA ---
 accelerate>=1.0           # gère le GPU automatiquement
-peft>=0.13                # ajoute les adaptateurs LoRA
+peft>=0.13,<1.0           # ajoute les adaptateurs LoRA (1.0 exigera transformers 5)
 trl>=0.20                 # SFTTrainer pour l'entraînement
 bitsandbytes>=0.45        # charge le modèle en 4 bits (QLoRA)
 

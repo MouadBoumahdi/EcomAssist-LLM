@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from time import perf_counter
 
 import torch
 from datasets import load_dataset
@@ -136,8 +137,13 @@ def train_lora(
     eval_steps=200,
     logging_steps=20,
     seed=42,
+    optim="adamw_torch",
 ):
-    """Train the LoRA adapter, save it, and return a short summary."""
+    """Train the LoRA adapter, save it, and return a short summary.
+
+    QLoRA (step 4) reuses this function with a 4-bit model and
+    optim="paged_adamw_8bit".
+    """
     if lora_config is None:
         lora_config = make_lora_config()
 
@@ -169,6 +175,8 @@ def train_lora(
         metric_for_best_model="eval_loss",
         report_to="none",
         seed=seed,
+        # The optimizer updates the weights. QLoRA uses a memory-saving version.
+        optim=optim,
         **precision_flags,
     )
 
@@ -187,8 +195,17 @@ def train_lora(
         f"({100 * trainable / total:.2f}%)"
     )
 
+    if use_gpu:
+        torch.cuda.reset_peak_memory_stats()
+    start_time = perf_counter()
     train_result = trainer.train()
+    training_minutes = (perf_counter() - start_time) / 60
     eval_metrics = trainer.evaluate()
+
+    # Highest GPU memory used during training, to compare LoRA and QLoRA.
+    peak_gpu_memory_gb = None
+    if use_gpu:
+        peak_gpu_memory_gb = torch.cuda.max_memory_allocated() / 1024**3
 
     adapter_dir = output_dir / "adapter"
     trainer.save_model(str(adapter_dir))
@@ -202,6 +219,9 @@ def train_lora(
         "train_loss": train_result.training_loss,
         "eval_loss": eval_metrics.get("eval_loss"),
         "global_steps": trainer.state.global_step,
+        "training_minutes": training_minutes,
+        "peak_gpu_memory_gb": peak_gpu_memory_gb,
+        "optimizer": optim,
         "adapter_dir": str(adapter_dir),
         "log_history": trainer.state.log_history,
     }

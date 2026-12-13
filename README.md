@@ -110,6 +110,33 @@ l'assistant, avec un message *system* fixe réutilisé à l'inférence.
 L'adaptateur est enregistré dans `outputs/lora_qwen2.5_1.5b/adapter`, avec un
 résumé `training_summary.json` (non versionnés).
 
+## Étape 4 — Fine-tuning QLoRA
+
+Le notebook [04_qlora_fine_tuning.ipynb](./notebooks/04_qlora_fine_tuning.ipynb)
+explique la quantification 4 bits avec de petits exemples, charge
+Qwen2.5-1.5B-Instruct en 4 bits (format NF4 avec double quantification),
+entraîne un adaptateur LoRA par-dessus avec **les mêmes réglages qu'à l'étape
+3**, puis compare LoRA et QLoRA : loss, durée et mémoire GPU maximale.
+
+Cette étape demande `bitsandbytes` et un GPU NVIDIA (ou Google Colab / Kaggle).
+Depuis le terminal :
+
+```powershell
+python src\customer_support_llm\training\train_qlora.py
+```
+
+Pour un essai rapide :
+
+```powershell
+python src\customer_support_llm\training\train_qlora.py --max-train-samples 400 --max-steps 25 --eval-steps 10 --output-dir outputs\qlora_quick_test
+```
+
+La seule différence avec LoRA est l'optimiseur `paged_adamw_8bit`, qui garde
+son état en 8 bits. L'adaptateur est enregistré dans
+`outputs/qlora_qwen2.5_1.5b/adapter`. Le résumé `training_summary.json`
+(LoRA et QLoRA) contient maintenant aussi `training_minutes` et
+`peak_gpu_memory_gb`.
+
 ## Dataset
 
 Bitext Customer Support LLM Chatbot Training Dataset :
