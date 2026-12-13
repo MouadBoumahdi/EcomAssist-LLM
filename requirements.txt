@@ -20,6 +20,7 @@ matplotlib>=3.8           # courbes de loss
 # --- Étape 5 : application ---
 streamlit>=1.40           # interface du chatbot
 python-dotenv>=1.0        # lit le fichier .env (tokens, URL de l'API)
+requests>=2.31            # envoie les questions au serveur vLLM
 
 # vLLM n'est pas ici : il ne marche que sous Linux avec un GPU NVIDIA.
-# Il sera installé dans son propre conteneur Docker (étape 12 du plan).
+# Il tourne dans son propre conteneur Docker (voir docker-compose.yml).

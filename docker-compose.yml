@@ -1,0 +1,61 @@
+# Étape 5 : le serveur vLLM (GPU) + l'interface Streamlit.
+# Lancer depuis la racine du projet :  docker compose up --build
+# Puis ouvrir http://localhost:8501
+
+services:
+  vllm:
+    image: vllm/vllm-openai:v0.29.0
+    # L'image lance "vllm serve" ; on ajoute le modèle et les options.
+    command:
+      - Qwen/Qwen2.5-1.5B-Instruct
+      - --enable-lora
+      # Le nom "ecomassist" est celui que l'application demande (VLLM_MODEL).
+      - --lora-modules
+      - ecomassist=/adapters/ecomassist
+      - --max-lora-rank
+      - "16"
+      - --max-model-len
+      - "2048"
+      - --gpu-memory-utilization
+      - "0.85"
+    volumes:
+      # L'adaptateur choisi à l'évaluation (LoRA par défaut, voir .env.example).
+      - ${ADAPTER_DIR:-./outputs/lora_qwen2.5_1.5b/adapter}:/adapters/ecomassist:ro
+      # Garde les poids de Qwen téléchargés entre deux lancements.
+      - hf-cache:/root/.cache/huggingface
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+      - VLLM_API_KEY=${VLLM_API_KEY:-}
+    ports:
+      - "8000:8000"
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    environment:
+      - VLLM_BASE_URL=http://vllm:8000/v1
+      - VLLM_MODEL=ecomassist
+      - VLLM_API_KEY=${VLLM_API_KEY:-}
+    ports:
+      - "8501:8501"
+    depends_on:
+      vllm:
+        condition: service_healthy
+
+volumes:
+  hf-cache:

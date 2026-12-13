@@ -1,0 +1,5 @@
+# Dépendances légères de l'interface (image Docker de l'application).
+# Pas de torch ici : le modèle tourne dans le conteneur vLLM.
+streamlit>=1.40
+requests>=2.31
+python-dotenv>=1.0

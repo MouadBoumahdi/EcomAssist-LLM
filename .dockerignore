@@ -1,0 +1,12 @@
+# Ce qui n'entre jamais dans l'image Docker de l'application.
+.git
+.env
+.env.*
+data/
+outputs/
+notebooks/
+tests/
+**/__pycache__
+**/.ipynb_checkpoints
+.venv
+venv

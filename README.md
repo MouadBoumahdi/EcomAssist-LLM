@@ -6,7 +6,7 @@ Projet pédagogique de fine-tuning d'un modèle de langage pour répondre aux de
 
 ```text
 .
-├── app/                         # Interface Streamlit (étape 5)
+├── app/                         # Interface Streamlit et son Dockerfile (étape 5)
 ├── data/
 │   ├── raw/                     # Dataset téléchargé, non versionné
 │   └── processed/               # Dataset nettoyé, non versionné
@@ -17,7 +17,9 @@ Projet pédagogique de fine-tuning d'un modèle de langage pour répondre aux de
 │   ├── evaluation/              # Métriques et comparaison des modèles
 │   ├── inference/               # Génération et intégration vLLM
 │   └── training/                # Fine-tuning LoRA et QLoRA
-└── tests/                       # Tests ciblés du code
+├── tests/                       # Tests ciblés du code
+├── docker-compose.yml           # Serveur vLLM + interface (étape 5)
+└── .env.example                 # Modèle du fichier .env, sans vraie valeur
 ```
 
 ## Parcours du projet
@@ -161,6 +163,65 @@ dans `outputs/evaluation/` : `predictions_<modèle>.jsonl`, `metrics.csv`,
 `metrics.json`, `metrics.png`, `human_eval_sheet.csv` et `human_eval_key.csv`.
 BERTScore utilise `distilbert-base-uncased` par défaut (plus rapide) ;
 `--bertscore-model roberta-large` donne la valeur habituelle des articles.
+
+## Étape 5 — Servir le modèle avec vLLM et discuter dans Streamlit
+
+**vLLM** est un serveur d'inférence : il charge le modèle une seule fois sur
+le GPU et répond très vite à beaucoup de questions. Il imite l'API d'OpenAI
+(`/v1/chat/completions`). On lui donne Qwen2.5-1.5B-Instruct et l'adaptateur
+choisi à l'évaluation, sous le nom `ecomassist`. L'interface
+[app/streamlit_app.py](./app/streamlit_app.py) envoie les questions à ce
+serveur avec [vllm_client.py](./src/customer_support_llm/inference/vllm_client.py)
+et affiche la conversation.
+
+vLLM demande **Linux et un GPU NVIDIA**. Sous Windows, il tourne dans Docker
+Desktop (avec WSL 2 et un GPU NVIDIA), ou sur une machine Linux avec GPU.
+
+### Avec Docker (recommandé)
+
+1. Avoir entraîné l'adaptateur LoRA (étape 3) : il doit exister dans
+   `outputs/lora_qwen2.5_1.5b/adapter`.
+2. Copier `.env.example` en `.env`. Pour servir QLoRA à la place, changer
+   `ADAPTER_DIR` dans `.env`.
+3. Depuis la racine du projet :
+
+```powershell
+copy .env.example .env
+docker compose up --build
+```
+
+4. Ouvrir <http://localhost:8501>.
+
+Le premier démarrage télécharge Qwen (environ 3 Go) dans un volume Docker :
+compte quelques minutes. L'interface attend que vLLM soit prêt avant de
+démarrer. `docker compose down` arrête tout.
+
+### Sans Docker (machine Linux avec GPU, ou Colab)
+
+```bash
+pip install vllm
+vllm serve Qwen/Qwen2.5-1.5B-Instruct --enable-lora --lora-modules ecomassist=outputs/lora_qwen2.5_1.5b/adapter --max-lora-rank 16 --max-model-len 2048
+```
+
+Puis, dans un autre terminal, avec `VLLM_BASE_URL` réglé dans `.env` :
+
+```powershell
+streamlit run app\streamlit_app.py
+```
+
+### Tester le serveur seul
+
+```powershell
+Invoke-RestMethod http://localhost:8000/v1/models
+```
+
+La liste doit contenir `ecomassist`. Dans la barre latérale de l'interface, un
+cadre vert « Serveur vLLM connecté » le confirme aussi.
+
+Réglages de l'interface : la **température** (0 = réponses toujours
+identiques, plus haut = plus variées), la longueur maximale de la réponse et le
+nombre d'échanges précédents envoyés au modèle (2 par défaut, car le modèle a
+été entraîné sur des questions seules).
 
 ## Dataset
 

@@ -2,20 +2,24 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from time import perf_counter
 
-import torch
-from datasets import load_dataset
-from peft import LoraConfig
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from trl import SFTConfig, SFTTrainer
+# Lets "python src/customer_support_llm/training/train_lora.py" find the package.
+SRC_DIR = Path(__file__).resolve().parents[2]
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
-MODEL_NAME = "Qwen/Qwen2.5-1.5B-Instruct"
-SYSTEM_PROMPT = (
-    "You are a helpful customer support assistant for an online store. "
-    "Answer politely and clearly. Do not invent order or payment details."
-)
+import torch  # noqa: E402
+from datasets import load_dataset  # noqa: E402
+from peft import LoraConfig  # noqa: E402
+from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
+from trl import SFTConfig, SFTTrainer  # noqa: E402
+
+# MODEL_NAME and SYSTEM_PROMPT live in prompts.py so the app can use them too.
+from customer_support_llm.prompts import MODEL_NAME, SYSTEM_PROMPT  # noqa: E402, F401
+
 # The attention and MLP layers of each Qwen Transformer block.
 LORA_TARGET_MODULES = [
     "q_proj",
