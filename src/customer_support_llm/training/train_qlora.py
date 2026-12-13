@@ -26,6 +26,7 @@ from transformers import (  # noqa: E402
 from customer_support_llm.training.train_lora import (  # noqa: E402
     MODEL_NAME,
     choose_precision,
+    load_env_file,
     load_training_data,
     make_lora_config,
     train_lora,
@@ -129,7 +130,13 @@ def main():
     parser.add_argument("--lora-dropout", type=float, default=0.05)
     parser.add_argument("--eval-steps", type=int, default=200)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Continue from the last checkpoint in --output-dir.",
+    )
     args = parser.parse_args()
+    load_env_file()
 
     train_dataset, eval_dataset = load_training_data(
         args.data_dir,
@@ -159,6 +166,7 @@ def main():
         max_length=args.max_length,
         eval_steps=args.eval_steps,
         seed=args.seed,
+        resume=args.resume,
     )
 
     short_summary = dict(summary)

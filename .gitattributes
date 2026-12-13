@@ -1,0 +1,3 @@
+# Les scripts shell doivent garder des fins de ligne Linux (LF),
+# sinon bash refuse de les lancer sur la machine Vast.ai.
+*.sh text eol=lf

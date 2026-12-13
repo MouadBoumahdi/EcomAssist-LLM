@@ -1,0 +1,19 @@
+# Dépendances pour entraîner et évaluer sur une machine GPU louée (Vast.ai).
+# PyTorch n'est PAS dans cette liste : le template PyTorch de Vast.ai l'a déjà,
+# avec la bonne version de CUDA. Le réinstaller avec pip pourrait le casser.
+
+datasets>=3.0,<6.0
+transformers>=4.45,<5.0
+accelerate>=1.0
+peft>=0.13,<1.0
+trl>=0.20
+bitsandbytes>=0.45
+
+evaluate>=0.4
+sacrebleu>=2.4
+rouge-score>=0.1.2
+bert-score>=0.3.13
+pandas>=2.0
+matplotlib>=3.8
+
+python-dotenv>=1.0

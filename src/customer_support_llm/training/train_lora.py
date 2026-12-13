@@ -114,6 +114,34 @@ def load_model_and_tokenizer(model_name=MODEL_NAME):
     return model, tokenizer
 
 
+def find_last_checkpoint(checkpoints_dir):
+    """Return the newest "checkpoint-<step>" folder, or None if there is none."""
+    checkpoints_dir = Path(checkpoints_dir)
+    if not checkpoints_dir.exists():
+        return None
+    checkpoints = []
+    for folder in checkpoints_dir.glob("checkpoint-*"):
+        step = folder.name.split("-")[-1]
+        if folder.is_dir() and step.isdigit():
+            checkpoints.append((int(step), folder))
+    if not checkpoints:
+        return None
+    return str(max(checkpoints)[1])
+
+
+def load_env_file():
+    """Read the .env file (if any) so HF_TOKEN is used for downloads.
+
+    Hugging Face reads the HF_TOKEN variable by itself. The token is
+    optional here: Qwen2.5 and the Bitext dataset are public.
+    """
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+    load_dotenv()
+
+
 def count_parameters(model):
     """Count trainable parameters and all parameters."""
     trainable = 0
@@ -142,11 +170,15 @@ def train_lora(
     logging_steps=20,
     seed=42,
     optim="adamw_torch",
+    resume=False,
 ):
     """Train the LoRA adapter, save it, and return a short summary.
 
     QLoRA (step 4) reuses this function with a 4-bit model and
     optim="paged_adamw_8bit".
+
+    resume=True restarts from the last checkpoint saved in
+    output_dir/checkpoints (useful if a rented GPU machine stopped).
     """
     if lora_config is None:
         lora_config = make_lora_config()
@@ -201,8 +233,16 @@ def train_lora(
 
     if use_gpu:
         torch.cuda.reset_peak_memory_stats()
+    resume_from_checkpoint = None
+    if resume:
+        resume_from_checkpoint = find_last_checkpoint(output_dir / "checkpoints")
+        if resume_from_checkpoint:
+            print(f"Resuming from {resume_from_checkpoint}")
+        else:
+            print("No checkpoint found: training starts from the beginning.")
+
     start_time = perf_counter()
-    train_result = trainer.train()
+    train_result = trainer.train(resume_from_checkpoint=resume_from_checkpoint)
     training_minutes = (perf_counter() - start_time) / 60
     eval_metrics = trainer.evaluate()
 
@@ -282,7 +322,13 @@ def main():
     parser.add_argument("--lora-dropout", type=float, default=0.05)
     parser.add_argument("--eval-steps", type=int, default=200)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Continue from the last checkpoint in --output-dir.",
+    )
     args = parser.parse_args()
+    load_env_file()
 
     if not torch.cuda.is_available():
         print("No GPU found. Training will be very slow on CPU.")
@@ -315,6 +361,7 @@ def main():
         max_length=args.max_length,
         eval_steps=args.eval_steps,
         seed=args.seed,
+        resume=args.resume,
     )
 
     short_summary = dict(summary)

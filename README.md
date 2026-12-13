@@ -74,6 +74,14 @@ explique les concepts Transformer avec de petits exemples, puis propose de
 charger et tester Qwen2.5-1.5B-Instruct. Le téléchargement des poids, plusieurs
 gigaoctets, est isolé dans les dernières cellules.
 
+## Entraîner sur un GPU loué (Vast.ai)
+
+Pas de GPU sur ton PC ? Le guide [docs/VAST_AI.md](docs/VAST_AI.md) explique
+comment louer une machine sur Vast.ai et lancer les étapes 3 à 4 (LoRA, QLoRA,
+évaluation) avec une seule commande : `bash scripts/vast_train.sh`.
+Ajoute `--resume` à `train_lora.py` ou `train_qlora.py` pour reprendre un
+entraînement coupé depuis le dernier checkpoint.
+
 ## Étape 3 — Fine-tuning LoRA
 
 Le notebook [03_lora_fine_tuning.ipynb](./notebooks/03_lora_fine_tuning.ipynb)
