@@ -1,3 +1,25 @@
-datasets>=3.0,<6.0
-transformers>=4.45,<5.0
-torch>=2.6
+# --- Étape 1-2 : données et modèle de base ---
+datasets>=3.0,<6.0        # charger le dataset Bitext
+transformers>=4.45,<5.0   # charger Qwen et son tokenizer
+torch>=2.6                # calculs du réseau de neurones
+
+# --- Étape 3-4 : fine-tuning LoRA et QLoRA ---
+accelerate>=1.0           # gère le GPU automatiquement
+peft>=0.13                # ajoute les adaptateurs LoRA
+trl>=0.12                 # SFTTrainer pour l'entraînement
+bitsandbytes>=0.45        # charge le modèle en 4 bits (QLoRA)
+
+# --- Étape 4 : évaluation ---
+evaluate>=0.4             # interface commune pour les métriques
+sacrebleu>=2.4            # métrique BLEU
+rouge-score>=0.1.2        # métrique ROUGE
+bert-score>=0.3.13        # métrique BERTScore
+pandas>=2.0               # tableaux de résultats
+matplotlib>=3.8           # courbes de loss
+
+# --- Étape 5 : application ---
+streamlit>=1.40           # interface du chatbot
+python-dotenv>=1.0        # lit le fichier .env (tokens, URL de l'API)
+
+# vLLM n'est pas ici : il ne marche que sous Linux avec un GPU NVIDIA.
+# Il sera installé dans son propre conteneur Docker (étape 12 du plan).

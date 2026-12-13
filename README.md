@@ -59,9 +59,12 @@ regroupées dans un seul split plutôt que supprimées. Avec la seed par défaut
 les fichiers contiennent 21 518 exemples d'entraînement, 2 693 de validation
 et 2 661 de test.
 
-Le notebook [01_preprocessing.ipynb](./01_preprocessing.ipynb) guide
-l'exploration, la tokenisation classique et Qwen, et l'application du chat
-template. Son étape de sauvegarde appelle le même pipeline que le script.
+Le notebook [01_data_preparation_basics.ipynb](./notebooks/01_data_preparation_basics.ipynb)
+explique les notions de base (lignes, colonnes, valeurs manquantes, doublons,
+splits) et explore, nettoie et découpe les données avec les mêmes fonctions que
+le script, en vérifiant qu'aucune question répétée ne traverse deux splits. La
+tokenisation Qwen et le chat template sont présentés dans le notebook de
+l'étape 2 ; les fichiers prêts pour le modèle sont produits par le script.
 
 Pour lancer les tests ciblés :
 
